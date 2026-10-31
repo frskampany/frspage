@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Menu, X, Mail, ArrowRight, Lightbulb, Palette, ShieldCheck, Smartphone, Globe, PenTool, Layers } from 'lucide-react'
 
 const EMAIL = 'frs.kampany@gmail.com'
-const LINKS = [['Home', '#home'], ['About', '#about'], ['Services', '#services'], ['Contact', '#contact']]
+const LINKS = [['Home', '#home'], ['About', '#about'], ['Services', '#services'], ['Projects', '#projects'], ['Contact', '#contact']]
 
 function Reveal({ children, className = '' }) {
   const ref = useRef(null)
@@ -152,6 +152,23 @@ function Services() {
   )
 }
 
+function Projects() {
+  return (
+    <section id="projects" className="px-5 py-24 md:py-28">
+      <div className="mx-auto max-w-6xl">
+        <Reveal>
+          <h2 className="text-4xl font-semibold tracking-tight sm:text-5xl">Projects</h2>
+          <div className="mt-4 h-px w-16 bg-gold" />
+        </Reveal>
+        <Reveal className="mt-12 border-y border-white/10 py-14 md:mt-14 md:py-16">
+          <p className="text-2xl font-medium tracking-tight">Coming soon.</p>
+          <p className="mt-3 max-w-md text-mute">Our projects will be listed here soon.</p>
+        </Reveal>
+      </div>
+    </section>
+  )
+}
+
 function Vision() {
   return (
     <section id="vision" className="relative overflow-hidden px-5 py-32">
@@ -228,7 +245,7 @@ export default function App() {
   return (
     <>
       <Navbar />
-      <main><Hero /><About /><Services /><Vision /><Contact /></main>
+      <main><Hero /><About /><Services /><Projects /><Vision /><Contact /></main>
       <Footer />
     </>
   )
