@@ -44,16 +44,19 @@ function Navbar() {
         </div>
       </nav>
       {open && (
-        <div id="mobile-menu" className="fixed inset-x-0 top-16 h-[calc(100dvh-4rem)] bg-ink px-5 py-8 md:hidden" onClick={(e) => e.target === e.currentTarget && setOpen(false)}>
-          <ul className="flex flex-col">
-            {LINKS.map(([t, h]) => (
-              <li key={t} className="border-b border-white/10">
-                <a href={h} onClick={() => setOpen(false)} className="block py-4 text-2xl font-light">{t}</a>
-              </li>
-            ))}
-          </ul>
-          <a href="#contact" onClick={() => setOpen(false)} className="mt-8 block rounded-full bg-gold py-3 text-center font-semibold text-ink">Get in Touch</a>
-        </div>
+        <>
+          <div className="fixed inset-x-0 bottom-0 top-16 bg-black/60 backdrop-blur-sm md:hidden" onClick={() => setOpen(false)} aria-hidden="true" />
+          <div id="mobile-menu" className="absolute inset-x-0 top-full rounded-b-2xl border-b border-white/10 bg-logo px-5 pb-6 pt-2 shadow-2xl shadow-black/60 md:hidden">
+            <ul>
+              {LINKS.map(([t, h]) => (
+                <li key={t} className="border-b border-white/10 last:border-0">
+                  <a href={h} onClick={() => setOpen(false)} className="block py-3.5 text-lg">{t}</a>
+                </li>
+              ))}
+            </ul>
+            <a href="#contact" onClick={() => setOpen(false)} className="mt-4 block rounded-full bg-gold py-3 text-center font-semibold text-ink">Get in Touch</a>
+          </div>
+        </>
       )}
     </header>
   )
@@ -83,7 +86,7 @@ function Hero() {
       <div className="relative border-t border-white/10">
         <div className="mx-auto flex max-w-6xl flex-col justify-between gap-2 px-5 py-5 text-xs text-mute sm:flex-row">
           <span className="font-medium uppercase tracking-[0.25em] text-gold">Technology &amp; Innovation</span>
-          <span>Building Apps. Creating Possibilities.</span>
+          <span>.Building Apps. Creating Possibilities.</span>
         </div>
       </div>
     </section>
