@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 360" width="1024" height="360">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFD43B"/>
+      <stop offset="1" stop-color="#F59E0B"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="360" fill="#0B0F14"/>
+  <g transform="translate(120 40) scale(0.55)">
+    <path d="M176 392 V212 Q176 128 262 128 H376 Q354 178 298 178 H262 Q226 178 226 212 V392 Z" fill="url(#gold)"/>
+    <path d="M246 244 H352 Q336 296 292 296 H246 Z" fill="#FFFFFF"/>
+  </g>
+  <text x="380" y="205" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="120" letter-spacing="2" fill="#FFFFFF">FRS</text>
+  <text x="384" y="262" font-family="Arial, Helvetica, sans-serif" font-weight="600" font-size="40" letter-spacing="16" fill="#FBBF24">KAMPANY</text>
+</svg>
