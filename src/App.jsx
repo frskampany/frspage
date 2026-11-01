@@ -165,11 +165,14 @@ function ProjectList({ items }) {
               <p className="mt-4 leading-relaxed text-mute">{p.description}</p>
               {p.tags?.length > 0 && <p className="mt-4 text-sm text-white/60">{p.tags.join('  ·  ')}</p>}
             </div>
-            {p.link && (
-              <a href={p.link} target="_blank" rel="noopener noreferrer" className="inline-flex shrink-0 items-center gap-2 self-start border-b border-white/30 pb-1 transition hover:border-gold hover:text-gold md:mt-8">
-                Visit website <ArrowUpRight size={18} className="text-gold" />
-              </a>
-            )}
+            <div className="flex shrink-0 flex-wrap items-center gap-x-8 gap-y-4 self-start md:mt-8">
+              {p.details && <a href={`/projects/${p.slug}`} className="rounded-md bg-gold px-5 py-2.5 text-sm font-semibold text-ink transition hover:brightness-110">View details</a>}
+              {p.link && (
+                <a href={p.link} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 border-b border-white/30 pb-1 transition hover:border-gold hover:text-gold">
+                  Visit website <ArrowUpRight size={18} className="text-gold" />
+                </a>
+              )}
+            </div>
           </Reveal>
         </li>
       ))}
@@ -202,6 +205,94 @@ function Projects() {
         )}
       </div>
     </section>
+  )
+}
+
+function Block({ title, children }) {
+  return (
+    <section className="mt-14 md:mt-16">
+      <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">{title}</h2>
+      <div className="mt-3 h-px w-12 bg-gold" />
+      {children}
+    </section>
+  )
+}
+
+function Dashes({ items }) {
+  return (
+    <ul className="mt-6 space-y-4">
+      {items.map((t) => (
+        <li key={t} className="flex gap-4 leading-relaxed text-mute">
+          <span className="mt-3 h-px w-4 shrink-0 bg-gold" aria-hidden="true" />{t}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+function Shot({ src, alt, caption }) {
+  const [bad, setBad] = useState(false)
+  if (!src || bad) return null
+  return (
+    <figure className="mt-12">
+      <div className="overflow-hidden rounded-xl border border-white/10 bg-panel">
+        <div className="flex gap-1.5 border-b border-white/10 px-4 py-3" aria-hidden="true">
+          {[0, 1, 2].map((i) => <span key={i} className="h-2.5 w-2.5 rounded-full bg-white/15" />)}
+        </div>
+        <img src={src} alt={alt} loading="lazy" onError={() => setBad(true)} className="block w-full" />
+      </div>
+      <figcaption className="mt-3 text-sm text-mute">{caption}</figcaption>
+    </figure>
+  )
+}
+
+function ProjectDetail({ slug }) {
+  const p = PROJECTS.find((x) => x.slug === slug && x.details)
+  useEffect(() => {
+    document.title = p ? `${p.name} | FRS KAMPANY` : 'Project not found | FRS KAMPANY'
+    window.scrollTo(0, 0)
+  }, [slug])
+  const d = p?.details
+  return (
+    <>
+      <Navbar base="/" />
+      <main className="px-5 pb-24 pt-28 md:pt-32">
+        <article className="mx-auto max-w-4xl">
+          <a href="/projects" className="text-sm text-mute transition hover:text-gold">← All projects</a>
+          {!p ? (
+            <p className="mt-10 text-xl">This project could not be found.</p>
+          ) : (
+            <>
+              <p className="mt-10 text-xs uppercase tracking-[0.2em] text-gold">{p.type}</p>
+              <h1 className="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl md:text-6xl">{p.name}</h1>
+              <p className="mt-6 max-w-2xl text-lg leading-relaxed text-mute">{d.overview}</p>
+              <dl className="mt-10 grid gap-6 border-y border-white/10 py-6 sm:grid-cols-3">
+                {[['Client', d.client], ['Location', d.location], ['Role', d.role]].map(([k, v]) => (
+                  <div key={k}><dt className="text-xs uppercase tracking-[0.2em] text-mute">{k}</dt><dd className="mt-2">{v}</dd></div>
+                ))}
+              </dl>
+              <Shot src={p.screenshot} alt={`${p.name} home page screenshot`} caption={`Home page of ${p.link.replace(/^https?:\/\//, '').replace(/\/$/, '')}`} />
+              <Block title="The challenge"><p className="mt-6 leading-relaxed text-mute">{d.challenge}</p></Block>
+              <Block title="The solution"><Dashes items={d.solution} /></Block>
+              <Block title="Key features"><Dashes items={d.features} /></Block>
+              <Block title="Search visibility"><Dashes items={d.seo} /></Block>
+              <Block title="Outcomes"><Dashes items={d.outcomes} /></Block>
+              <Block title="Tech stack">
+                <ul className="mt-6 flex flex-wrap gap-3">
+                  {d.stack.map((t) => <li key={t} className="rounded-full border border-white/15 px-4 py-1.5 text-sm text-mute">{t}</li>)}
+                </ul>
+              </Block>
+              {p.link && (
+                <a href={p.link} target="_blank" rel="noopener noreferrer" className="mt-14 inline-flex items-center gap-2 rounded-md bg-gold px-7 py-3.5 font-semibold text-ink transition hover:brightness-110">
+                  Visit live website <ArrowUpRight size={18} />
+                </a>
+              )}
+            </>
+          )}
+        </article>
+      </main>
+      <Footer base="/" />
+    </>
   )
 }
 
@@ -295,7 +386,9 @@ function Footer({ base = '' }) {
 }
 
 export default function App() {
-  if (window.location.pathname.replace(/\/+$/, '') === '/projects') return <ProjectsPage />
+  const path = window.location.pathname.replace(/\/+$/, '')
+  if (path === '/projects') return <ProjectsPage />
+  if (path.startsWith('/projects/')) return <ProjectDetail slug={path.slice(10)} />
   return (
     <>
       <Navbar />
