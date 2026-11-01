@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { Menu, X, Mail, ArrowRight, Lightbulb, Palette, ShieldCheck, Smartphone, Globe, PenTool, Layers } from 'lucide-react'
+import { Menu, X, Mail, ArrowRight, Lightbulb, Palette, ShieldCheck, Smartphone, Globe, PenTool, Layers, ArrowUpRight } from 'lucide-react'
+import { PROJECTS } from './projects.js'
 
 const EMAIL = 'frs.kampany@gmail.com'
 const LINKS = [['Home', '#home'], ['About', '#about'], ['Services', '#services'], ['Projects', '#projects'], ['Contact', '#contact']]
@@ -16,7 +17,7 @@ function Reveal({ children, className = '' }) {
   return <div ref={ref} className={`reveal ${className}`}>{children}</div>
 }
 
-function Navbar() {
+function Navbar({ base = '' }) {
   const [open, setOpen] = useState(false)
   useEffect(() => {
     document.body.style.overflow = open ? 'hidden' : ''
@@ -27,16 +28,16 @@ function Navbar() {
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-logo">
       <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5" aria-label="Main">
-        <a href="#home" aria-label="FRS KAMPANY home" className="block h-12 overflow-hidden">
+        <a href={`${base}#home`} aria-label="FRS KAMPANY home" className="block h-12 overflow-hidden">
           <img src="/assets/frs-minimal-wordmark.svg" alt="FRS KAMPANY" className="h-12 w-auto" />
         </a>
         <ul className="hidden items-center gap-9 md:flex">
           {LINKS.map(([t, h]) => (
-            <li key={t}><a href={h} className="text-sm text-mute transition-colors hover:text-white">{t}</a></li>
+            <li key={t}><a href={base + h} className="text-sm text-mute transition-colors hover:text-white">{t}</a></li>
           ))}
         </ul>
         <div className="flex items-center gap-3">
-          <a href="#contact" className="hidden rounded-full bg-gold px-5 py-2 text-sm font-semibold text-ink transition hover:brightness-110 md:inline-block">Get in Touch</a>
+          <a href={`${base}#contact`} className="hidden rounded-full bg-gold px-5 py-2 text-sm font-semibold text-ink transition hover:brightness-110 md:inline-block">Get in Touch</a>
           <button className="-mr-2 p-2.5 md:hidden" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="mobile-menu" aria-label={open ? 'Close menu' : 'Open menu'}>
             {open ? <X size={24} /> : <Menu size={24} />}
           </button>
@@ -49,11 +50,11 @@ function Navbar() {
             <ul>
               {LINKS.map(([t, h]) => (
                 <li key={t} className="border-b border-white/10 last:border-0">
-                  <a href={h} onClick={() => setOpen(false)} className="block py-4 text-lg">{t}</a>
+                  <a href={base + h} onClick={() => setOpen(false)} className="block py-4 text-lg">{t}</a>
                 </li>
               ))}
             </ul>
-            <a href="#contact" onClick={() => setOpen(false)} className="mt-5 block rounded-full bg-gold py-3.5 text-center font-semibold text-ink">Get in Touch</a>
+            <a href={`${base}#contact`} onClick={() => setOpen(false)} className="mt-5 block rounded-full bg-gold py-3.5 text-center font-semibold text-ink">Get in Touch</a>
           </div>
         </>
       )}
@@ -152,6 +153,39 @@ function Services() {
   )
 }
 
+function ProjectList({ items }) {
+  return (
+    <ul className="mt-12 border-t border-white/10 md:mt-14">
+      {items.map((p) => (
+        <li key={p.name} className="border-b border-white/10">
+          <Reveal className="flex flex-col justify-between gap-5 py-8 md:flex-row md:gap-12 md:py-10">
+            <div className="max-w-2xl">
+              <p className="text-xs uppercase tracking-[0.2em] text-gold">{p.type}</p>
+              <h3 className="mt-3 text-2xl font-medium tracking-tight sm:text-3xl">{p.name}</h3>
+              <p className="mt-4 leading-relaxed text-mute">{p.description}</p>
+              {p.tags?.length > 0 && <p className="mt-4 text-sm text-white/60">{p.tags.join('  ·  ')}</p>}
+            </div>
+            {p.link && (
+              <a href={p.link} target="_blank" rel="noopener noreferrer" className="inline-flex shrink-0 items-center gap-2 self-start border-b border-white/30 pb-1 transition hover:border-gold hover:text-gold md:mt-8">
+                Visit website <ArrowUpRight size={18} className="text-gold" />
+              </a>
+            )}
+          </Reveal>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+function ComingSoon() {
+  return (
+    <Reveal className="mt-12 border-y border-white/10 py-14 md:mt-14 md:py-16">
+      <p className="text-2xl font-medium tracking-tight">Coming soon.</p>
+      <p className="mt-3 max-w-md text-mute">Our projects will be listed here soon.</p>
+    </Reveal>
+  )
+}
+
 function Projects() {
   return (
     <section id="projects" className="px-5 py-24 md:py-28">
@@ -160,12 +194,31 @@ function Projects() {
           <h2 className="text-4xl font-semibold tracking-tight sm:text-5xl">Projects</h2>
           <div className="mt-4 h-px w-16 bg-gold" />
         </Reveal>
-        <Reveal className="mt-12 border-y border-white/10 py-14 md:mt-14 md:py-16">
-          <p className="text-2xl font-medium tracking-tight">Coming soon.</p>
-          <p className="mt-3 max-w-md text-mute">Our projects will be listed here soon.</p>
-        </Reveal>
+        {PROJECTS.length ? <ProjectList items={PROJECTS.slice(0, 3)} /> : <ComingSoon />}
+        {PROJECTS.length > 3 && (
+          <div className="mt-10">
+            <a href="/projects" className="inline-block rounded-md border border-white/20 px-7 py-3.5 font-medium transition hover:border-gold hover:text-gold">Load more</a>
+          </div>
+        )}
       </div>
     </section>
+  )
+}
+
+function ProjectsPage() {
+  useEffect(() => { document.title = 'Projects | FRS KAMPANY'; window.scrollTo(0, 0) }, [])
+  return (
+    <>
+      <Navbar base="/" />
+      <main className="px-5 pb-24 pt-32">
+        <div className="mx-auto max-w-6xl">
+          <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">Projects</h1>
+          <div className="mt-4 h-px w-16 bg-gold" />
+          {PROJECTS.length ? <ProjectList items={PROJECTS} /> : <ComingSoon />}
+        </div>
+      </main>
+      <Footer base="/" />
+    </>
   )
 }
 
@@ -221,7 +274,7 @@ function Contact() {
   )
 }
 
-function Footer() {
+function Footer({ base = '' }) {
   return (
     <footer className="border-t border-white/10 px-5 py-12 md:py-14">
       <div className="mx-auto grid max-w-6xl gap-8 md:grid-cols-3 md:gap-10">
@@ -230,7 +283,7 @@ function Footer() {
           <p className="mt-3 text-sm text-white/70">Technology &amp; Innovation</p>
         </div>
         <ul className="space-y-3 text-sm text-mute">
-          {LINKS.map(([t, h]) => <li key={t}><a href={h} className="transition hover:text-white">{t}</a></li>)}
+          {LINKS.map(([t, h]) => <li key={t}><a href={base + h} className="transition hover:text-white">{t}</a></li>)}
         </ul>
         <div className="text-sm text-mute">
           <a href={`mailto:${EMAIL}`} className="break-all transition hover:text-gold">{EMAIL}</a>
@@ -242,6 +295,7 @@ function Footer() {
 }
 
 export default function App() {
+  if (window.location.pathname.replace(/\/+$/, '') === '/projects') return <ProjectsPage />
   return (
     <>
       <Navbar />
