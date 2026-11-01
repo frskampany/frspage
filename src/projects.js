@@ -11,7 +11,7 @@ export const PROJECTS = [
       'A power-tools catalogue and WhatsApp-enquiry website for a hardware store in Mananthavady, Wayanad. Products are managed through a private admin panel, and the site is built to be found on Google.',
     tags: ['Firebase', 'Admin panel', 'SEO'],
     link: 'https://kobeinternational.net/',
-    screenshot: '/assets/projects/kobe-home.png',
+    screenshot: '/assets/projects/kobe-home.webp',
     details: {
       client: 'KOBE INTERNATIONAL',
       location: 'Mananthavady, Wayanad, Kerala',
