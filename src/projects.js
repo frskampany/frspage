@@ -44,7 +44,7 @@ export const PROJECTS = [
         'With the database blocked, the home page still renders 24 product cards with crawlable links',
         'Product pages get their own title, canonical URL and structured data',
       ],
-      stack: ['HTML', 'CSS', 'JavaScript', 'Firebase Firestore', 'Firebase Auth', 'GitHub Actions'],
+      stack: ['HTML', 'CSS', 'JavaScript', 'Firebase Firestore', 'Firebase Auth', 'GitHub Actions', 'SEO',],
     },
   },
 ]
