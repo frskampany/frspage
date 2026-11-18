@@ -61,22 +61,22 @@ function Navbar({ base = '' }) {
         <div className="flex items-center gap-3">
           <a href={`${base}#contact`} className="cta-button hidden rounded-full bg-gold px-5 py-2 text-sm font-semibold text-ink transition hover:brightness-110 md:inline-block">Get in Touch</a>
           <button ref={triggerRef} className="-mr-2 p-2.5 md:hidden" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="mobile-menu" aria-label={open ? 'Close menu' : 'Open menu'}>
-            {open ? <X size={24} /> : <Menu size={24} />}
+            {open ? <X className="menu-toggle-icon" size={24} /> : <Menu className="menu-toggle-icon" size={24} />}
           </button>
         </div>
       </nav>
       {open && (
         <>
-          <div className="fixed inset-x-0 bottom-0 top-16 bg-black/60 backdrop-blur-sm md:hidden" onClick={() => setOpen(false)} aria-hidden="true" />
-          <div ref={menuRef} id="mobile-menu" role="dialog" aria-modal="true" aria-label="Site navigation" className="absolute inset-x-0 top-full rounded-b-2xl border-b border-white/10 bg-logo px-5 pb-6 pt-1 shadow-2xl shadow-black/60 md:hidden">
+          <div className="menu-backdrop fixed inset-x-0 bottom-0 top-16 bg-black/60 backdrop-blur-sm md:hidden" onClick={() => setOpen(false)} aria-hidden="true" />
+          <div ref={menuRef} id="mobile-menu" role="dialog" aria-modal="true" aria-label="Site navigation" className="mobile-menu-panel absolute inset-x-0 top-full rounded-b-2xl border-b border-white/10 bg-logo px-5 pb-6 pt-1 shadow-2xl shadow-black/60 md:hidden">
             <ul>
-              {LINKS.map(([t, h]) => (
-                <li key={t} className="border-b border-white/10 last:border-0">
+              {LINKS.map(([t, h], i) => (
+                <li key={t} style={{ '--menu-delay': `${i * 75}ms` }} className="menu-item border-b border-white/10 last:border-0">
                   <a href={base + h} onClick={() => setOpen(false)} className="block py-4 text-lg">{t}</a>
                 </li>
               ))}
             </ul>
-            <a href={`${base}#contact`} onClick={() => setOpen(false)} className="mt-5 block rounded-full bg-gold py-3.5 text-center font-semibold text-ink">Get in Touch</a>
+            <a href={`${base}#contact`} onClick={() => setOpen(false)} className="menu-cta mt-5 block rounded-full bg-gold py-3.5 text-center font-semibold text-ink">Get in Touch</a>
           </div>
         </>
       )}

@@ -18,6 +18,11 @@ section[id] { scroll-margin-top: 5rem; }
 .cta-button { transform: translateY(0); transition: transform .25s ease, filter .25s ease, box-shadow .25s ease; }
 .cta-button:hover { transform: translateY(-2px); box-shadow: 0 9px 30px rgba(255,196,0,.16); }
 a:not(.cta-button) { text-underline-offset: .24em; }
+.menu-backdrop { animation: backdrop-in .28s ease both; }
+.mobile-menu-panel { transform-origin: top center; animation: menu-panel-in .38s cubic-bezier(.2,.75,.25,1) both; }
+.menu-item { opacity: 0; animation: menu-item-in .38s cubic-bezier(.2,.75,.25,1) var(--menu-delay, 0ms) both; }
+.menu-cta { opacity: 0; animation: menu-item-in .38s cubic-bezier(.2,.75,.25,1) 380ms both; }
+.menu-toggle-icon { animation: icon-pop .2s ease both; }
 @media (hover: hover) {
   .service-card:hover { transform: translateY(-3px); border-color: rgba(255,196,0,.25); box-shadow: 0 16px 44px rgba(0,0,0,.2); }
   .project-card:hover .project-image { transform: scale(1.025); border-color: rgba(255,196,0,.25); }
@@ -25,10 +30,15 @@ a:not(.cta-button) { text-underline-offset: .24em; }
 @keyframes hero-enter { from { opacity: 0; transform: translateY(18px); filter: blur(5px); } to { opacity: 1; transform: none; filter: blur(0); } }
 @keyframes ornament-breathe { from { opacity: .72; filter: drop-shadow(0 0 0 rgba(255,196,0,0)); } to { opacity: 1; filter: drop-shadow(0 0 22px rgba(255,196,0,.08)); } }
 @keyframes glow-breathe { from { opacity: .55; transform: scale(.9); } to { opacity: 1; transform: scale(1.12); } }
+@keyframes backdrop-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes menu-panel-in { from { opacity: 0; transform: translateY(-12px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes menu-item-in { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes icon-pop { from { opacity: .4; transform: rotate(-35deg) scale(.8); } to { opacity: 1; transform: rotate(0) scale(1); } }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .reveal { opacity: 1; transform: none; transition: none; }
-  .hero-copy, .hero-ornament, .vision-glow, .cta-button { animation: none; transition: none; }
+  .hero-copy, .hero-ornament, .vision-glow, .cta-button, .menu-backdrop, .mobile-menu-panel, .menu-item, .menu-cta, .menu-toggle-icon { animation: none; transition: none; }
+  .menu-item, .menu-cta { opacity: 1; }
   .cta-button:hover, .service-card:hover, .project-card:hover .project-image { transform: none; }
 }
 
