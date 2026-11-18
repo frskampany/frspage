@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#111722"/><stop offset="1" stop-color="#090B10"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#FFD43B"/><stop offset="1" stop-color="#F59E0B"/>
+    </linearGradient>
+    <radialGradient id="glow"><stop stop-color="#FFC400" stop-opacity=".18"/><stop offset="1" stop-color="#FFC400" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <circle cx="930" cy="190" r="420" fill="url(#glow)"/>
+  <rect x="42" y="42" width="1116" height="546" rx="28" fill="none" stroke="#FFFFFF" stroke-opacity=".11"/>
+  <g transform="translate(100 128)">
+    <path d="M42 155 V52 Q42 4 91 4 H154 Q141 32 108 32 H91 Q70 32 70 52 V155 Z" fill="url(#gold)"/>
+    <path d="M81 70 H141 Q132 99 107 99 H81 Z" fill="#FFFFFF"/>
+    <text x="192" y="96" fill="#FFFFFF" font-family="Arial, Helvetica, sans-serif" font-size="75" font-weight="800" letter-spacing="2">FRS</text>
+    <text x="197" y="132" fill="#FFC400" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="600" letter-spacing="8">KAMPANY</text>
+  </g>
+  <text x="100" y="370" fill="#FFFFFF" font-family="Arial, Helvetica, sans-serif" font-size="54" font-weight="700">Technology for Everyone.</text>
+  <text x="103" y="430" fill="#B0B7C2" font-family="Arial, Helvetica, sans-serif" font-size="25">Building useful digital experiences for people and businesses.</text>
+  <rect x="102" y="481" width="74" height="4" rx="2" fill="#FFC400"/>
+</svg>

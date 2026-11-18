@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Menu, X, Mail, ArrowRight, Lightbulb, Palette, ShieldCheck, Smartphone, Globe, PenTool, Layers, ArrowUpRight } from 'lucide-react'
+import { Menu, X, Mail, Lightbulb, Palette, ShieldCheck, Smartphone, Globe, PenTool, Layers, ArrowUpRight } from 'lucide-react'
 import { PROJECTS } from './projects.js'
 
 const EMAIL = 'frs.kampany@gmail.com'
@@ -17,16 +17,38 @@ function Reveal({ children, className = '' }) {
   return <div ref={ref} className={`reveal ${className}`}>{children}</div>
 }
 
+function Intro() {
+  return (
+    <div className="intro-screen" role="status" aria-label="Loading FRS KAMPANY">
+      <div className="intro-mark"><img src="/assets/frs-minimal-icon.svg" alt="" /></div>
+      <img className="intro-wordmark" src="/assets/frs-minimal-wordmark.svg" alt="FRS KAMPANY" />
+      <span className="intro-line" aria-hidden="true" />
+    </div>
+  )
+}
+
 function Navbar({ base = '' }) {
   const [open, setOpen] = useState(false)
+  const triggerRef = useRef(null)
+  const menuRef = useRef(null)
   useEffect(() => {
     document.body.style.overflow = open ? 'hidden' : ''
-    const onKey = (e) => e.key === 'Escape' && setOpen(false)
+    if (open) menuRef.current?.querySelector('a')?.focus()
+    const onKey = (e) => {
+      if (e.key === 'Escape' && open) { setOpen(false); triggerRef.current?.focus() }
+      if (e.key === 'Tab' && open && menuRef.current) {
+        const items = [...menuRef.current.querySelectorAll('a, button')]
+        const first = items[0]
+        const last = items[items.length - 1]
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last?.focus() }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus() }
+      }
+    }
     window.addEventListener('keydown', onKey)
     return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = '' }
   }, [open])
   return (
-    <header className="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-logo">
+    <header className="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-logo/95 backdrop-blur-xl">
       <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5" aria-label="Main">
         <a href={`${base}#home`} aria-label="FRS KAMPANY home" className="block h-12 overflow-hidden">
           <img src="/assets/frs-minimal-wordmark.svg" alt="FRS KAMPANY" className="h-12 w-auto" />
@@ -38,7 +60,7 @@ function Navbar({ base = '' }) {
         </ul>
         <div className="flex items-center gap-3">
           <a href={`${base}#contact`} className="hidden rounded-full bg-gold px-5 py-2 text-sm font-semibold text-ink transition hover:brightness-110 md:inline-block">Get in Touch</a>
-          <button className="-mr-2 p-2.5 md:hidden" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="mobile-menu" aria-label={open ? 'Close menu' : 'Open menu'}>
+          <button ref={triggerRef} className="-mr-2 p-2.5 md:hidden" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="mobile-menu" aria-label={open ? 'Close menu' : 'Open menu'}>
             {open ? <X size={24} /> : <Menu size={24} />}
           </button>
         </div>
@@ -46,7 +68,7 @@ function Navbar({ base = '' }) {
       {open && (
         <>
           <div className="fixed inset-x-0 bottom-0 top-16 bg-black/60 backdrop-blur-sm md:hidden" onClick={() => setOpen(false)} aria-hidden="true" />
-          <div id="mobile-menu" className="absolute inset-x-0 top-full rounded-b-2xl border-b border-white/10 bg-logo px-5 pb-6 pt-1 shadow-2xl shadow-black/60 md:hidden">
+          <div ref={menuRef} id="mobile-menu" role="dialog" aria-modal="true" aria-label="Site navigation" className="absolute inset-x-0 top-full rounded-b-2xl border-b border-white/10 bg-logo px-5 pb-6 pt-1 shadow-2xl shadow-black/60 md:hidden">
             <ul>
               {LINKS.map(([t, h]) => (
                 <li key={t} className="border-b border-white/10 last:border-0">
@@ -64,14 +86,14 @@ function Navbar({ base = '' }) {
 
 function Hero() {
   return (
-    <section id="home" className="relative flex flex-col overflow-hidden pt-16 md:min-h-[100svh]">
+    <section id="home" className="relative flex flex-col overflow-hidden pt-16 md:min-h-[calc(100svh-4rem)]">
       <svg className="pointer-events-none absolute -right-56 top-1/2 w-[560px] max-w-none -translate-y-1/2 opacity-[0.22] md:-right-10 md:w-[640px] md:opacity-100" viewBox="0 0 600 600" fill="none" aria-hidden="true">
         {[0, 1, 2, 3].map((i) => (
           <rect key={i} className="draw" pathLength="1" x={40 + i * 55} y={40 + i * 55} width={520 - i * 110} height={520 - i * 110} rx={150 - i * 30}
             stroke={i === 3 ? '#FFC400' : 'rgba(255,255,255,0.14)'} strokeWidth={i === 3 ? 2 : 1} style={{ animationDelay: `${i * 0.3}s` }} />
         ))}
       </svg>
-      <div className="relative mx-auto flex w-full max-w-6xl flex-1 items-center px-5 pb-16 pt-14 md:py-20">
+      <div className="relative mx-auto flex w-full max-w-6xl flex-1 items-center px-5 pb-12 pt-10 md:py-14">
         <div>
           <h1 className="text-[clamp(2.5rem,11.5vw,4.5rem)] font-semibold leading-[1.05] tracking-[-0.03em] md:text-[clamp(4.5rem,10vw,8.5rem)] md:leading-[0.95] md:tracking-[-0.035em]">Technology<br />for Everyone.</h1>
           <p className="mt-6 max-w-[22rem] text-pretty text-base leading-7 text-mute sm:max-w-md sm:text-lg sm:leading-relaxed md:mt-10">
@@ -84,7 +106,7 @@ function Hero() {
         </div>
       </div>
       <div className="relative border-t border-white/10">
-        <div dir="ltr" className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-2 px-5 py-6 sm:flex-row sm:items-center">
+        <div dir="ltr" className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-2 px-5 py-4 sm:flex-row sm:items-center">
           <span className="text-xs font-medium uppercase tracking-[0.25em] text-gold">Technology &amp; Innovation</span>
           <span className="text-sm text-white/75">Building Apps. Creating Possibilities.</span>
         </div>
@@ -101,13 +123,13 @@ const VALUES = [
 
 function About() {
   return (
-    <section id="about" className="px-5 py-28">
-      <div className="mx-auto grid max-w-6xl gap-14 lg:grid-cols-2">
+    <section id="about" className="px-5 py-16 md:py-20">
+      <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-2 lg:gap-14">
         <Reveal>
           <h2 className="text-4xl font-semibold tracking-tight sm:text-5xl">Who We Are</h2>
           <div className="mt-4 h-px w-16 bg-gold" />
-          <p className="mt-8 max-w-prose leading-relaxed text-mute">FRS KAMPANY is an independent technology brand focused on exploring ideas and building useful digital solutions.</p>
-          <p className="mt-4 max-w-prose leading-relaxed text-mute">We believe in simplicity, creativity and innovation. Our vision is to make technology accessible and useful for everyone.</p>
+          <p className="mt-6 max-w-prose leading-relaxed text-mute">FRS KAMPANY is an independent technology company building useful digital products for people and businesses.</p>
+          <p className="mt-3 max-w-prose leading-relaxed text-mute">From websites and mobile apps to thoughtful interface design, we make everyday technology easier to use.</p>
         </Reveal>
         <Reveal>
           <ul className="divide-y divide-white/10 border-y border-white/10">
@@ -133,15 +155,15 @@ const SERVICES = [
 
 function Services() {
   return (
-    <section id="services" className="bg-panel px-5 py-28">
+    <section id="services" className="bg-panel px-5 py-16 md:py-20">
       <div className="mx-auto max-w-6xl">
         <Reveal>
           <h2 className="text-4xl font-semibold tracking-tight sm:text-5xl">Services</h2>
           <div className="mt-4 h-px w-16 bg-gold" />
         </Reveal>
-        <div className="mt-14 grid gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 sm:grid-cols-2">
+        <div className="mt-9 grid gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 sm:grid-cols-2">
           {SERVICES.map(([Icon, t, d]) => (
-            <Reveal key={t} className="bg-panel p-8 sm:p-10">
+          <Reveal key={t} className="bg-[#0F141D] p-6 transition-colors hover:bg-[#141A24] sm:p-8">
               <Icon className="text-gold" size={30} strokeWidth={1.4} />
               <h3 className="mt-6 text-xl font-medium">{t}</h3>
               <p className="mt-3 max-w-sm text-sm leading-relaxed text-mute">{d}</p>
@@ -158,14 +180,15 @@ function ProjectList({ items }) {
     <ul className="mt-12 border-t border-white/10 md:mt-14">
       {items.map((p) => (
         <li key={p.name} className="border-b border-white/10">
-          <Reveal className="flex flex-col justify-between gap-5 py-8 md:flex-row md:gap-12 md:py-10">
+          <Reveal className="grid gap-5 py-7 md:grid-cols-[minmax(0,1fr)_20rem] md:items-center md:gap-10 md:py-8">
             <div className="max-w-2xl">
               <p className="text-xs uppercase tracking-[0.2em] text-gold">{p.type}</p>
               <h3 className="mt-3 text-2xl font-medium tracking-tight sm:text-3xl">{p.name}</h3>
               <p className="mt-4 leading-relaxed text-mute">{p.description}</p>
-              {p.tags?.length > 0 && <p className="mt-4 text-sm text-white/60">{p.tags.join('  ·  ')}</p>}
+              {p.tags?.length > 0 && <ul className="mt-4 flex flex-wrap gap-2">{p.tags.map((tag) => <li key={tag} className="rounded-full border border-white/10 bg-white/[.03] px-3 py-1 text-xs text-mute">{tag}</li>)}</ul>}
             </div>
-            <div className="flex shrink-0 flex-wrap items-center gap-x-8 gap-y-4 self-start md:mt-8">
+            {p.screenshot && <img src={p.screenshot} alt={`Screenshot of the ${p.name} website homepage`} loading="lazy" className="aspect-[16/10] w-full rounded-xl border border-white/10 bg-panel object-cover object-top" />}
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-4 md:col-span-2">
               {p.details && <a href={`/projects/${p.slug}`} className="rounded-md bg-gold px-5 py-2.5 text-sm font-semibold text-ink transition hover:brightness-110">View details</a>}
               {p.link && (
                 <a href={p.link} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 border-b border-white/30 pb-1 transition hover:border-gold hover:text-gold">
@@ -191,7 +214,7 @@ function ComingSoon() {
 
 function Projects() {
   return (
-    <section id="projects" className="px-5 py-24 md:py-28">
+    <section id="projects" className="px-5 py-16 md:py-20">
       <div className="mx-auto max-w-6xl">
         <Reveal>
           <h2 className="text-4xl font-semibold tracking-tight sm:text-5xl">Projects</h2>
@@ -256,7 +279,7 @@ function ProjectDetail({ slug }) {
   return (
     <>
       <Navbar base="/" />
-      <main className="px-5 pb-24 pt-28 md:pt-32">
+      <main className="px-5 pb-16 pt-24 md:pt-28">
         <article className="mx-auto max-w-4xl">
           <a href="/projects" className="text-sm text-mute transition hover:text-gold">← All projects</a>
           {!p ? (
@@ -315,7 +338,7 @@ function ProjectsPage() {
 
 function Vision() {
   return (
-    <section id="vision" className="relative overflow-hidden px-5 py-32">
+    <section id="vision" className="relative overflow-hidden px-5 py-20 md:py-24">
       <div className="absolute left-1/2 top-0 h-px w-2/3 -translate-x-1/2 bg-gradient-to-r from-transparent via-gold to-transparent" aria-hidden="true" />
       <div className="absolute -left-32 bottom-0 h-80 w-80 rounded-full bg-gold/10 blur-[100px]" aria-hidden="true" />
       <Reveal className="relative mx-auto max-w-3xl text-center">
@@ -339,8 +362,8 @@ function Contact() {
   }
   const field = 'w-full rounded-lg border border-white/15 bg-ink px-4 py-3 text-white placeholder:text-mute/60 transition focus:border-gold focus:outline-none'
   return (
-    <section id="contact" className="bg-panel px-5 py-28">
-      <div className="mx-auto grid max-w-6xl gap-14 lg:grid-cols-2">
+    <section id="contact" className="bg-panel px-5 py-16 md:py-20">
+      <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-2 lg:gap-14">
         <Reveal>
           <h2 className="text-4xl font-semibold tracking-tight sm:text-5xl">Let’s Create Something Together.</h2>
           <div className="mt-4 h-px w-16 bg-gold" />
@@ -358,6 +381,7 @@ function Contact() {
             <div><label htmlFor="message" className="mb-2 block text-sm text-mute">Message</label><textarea id="message" required rows={5} value={f.message} onChange={set('message')} className={field} /></div>
             <button type="submit" className="w-full rounded-full bg-gold px-7 py-3.5 font-semibold text-ink transition hover:brightness-110 sm:w-auto">Send Message</button>
             {status && <p role="status" className="text-sm text-mute">{status}</p>}
+            <p className="text-xs leading-relaxed text-mute">This form opens your email app. If it does not open, write to <a className="text-gold underline underline-offset-4" href={`mailto:${EMAIL}`}>{EMAIL}</a>.</p>
           </form>
         </Reveal>
       </div>
@@ -378,6 +402,7 @@ function Footer({ base = '' }) {
         </ul>
         <div className="text-sm text-mute">
           <a href={`mailto:${EMAIL}`} className="break-all transition hover:text-gold">{EMAIL}</a>
+          <a href="/privacy-policy.html" className="mt-3 block transition hover:text-gold">NextBus app privacy policy</a>
         </div>
       </div>
       <p className="mx-auto mt-10 max-w-6xl border-t border-white/10 pt-6 md:mt-12 text-xs text-mute">© {new Date().getFullYear()} FRS KAMPANY. All rights reserved.</p>
@@ -386,14 +411,23 @@ function Footer({ base = '' }) {
 }
 
 export default function App() {
+  const [introDone, setIntroDone] = useState(false)
+  useEffect(() => {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const timer = window.setTimeout(() => setIntroDone(true), reduced ? 150 : 1450)
+    return () => window.clearTimeout(timer)
+  }, [])
   const path = window.location.pathname.replace(/\/+$/, '')
-  if (path === '/projects') return <ProjectsPage />
-  if (path.startsWith('/projects/')) return <ProjectDetail slug={path.slice(10)} />
-  return (
+  let page
+  if (path === '/projects') page = <ProjectsPage />
+  else if (path.startsWith('/projects/')) page = <ProjectDetail slug={path.slice(10)} />
+  else if (path === '' || path === '/') page = (
     <>
       <Navbar />
       <main><Hero /><About /><Services /><Projects /><Vision /><Contact /></main>
       <Footer />
     </>
   )
+  else page = <main className="mx-auto min-h-screen max-w-3xl px-5 py-40"><h1 className="text-4xl font-semibold">Page not found</h1><p className="mt-4 text-mute">The page you’re looking for isn’t here.</p><a className="mt-8 inline-block rounded-full bg-gold px-6 py-3 font-semibold text-ink" href="/">Back to home</a></main>
+  return introDone ? page : <Intro />
 }
