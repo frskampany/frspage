@@ -32,7 +32,11 @@ function PointerGlow() {
   const timerRef = useRef(null)
   useEffect(() => {
     const move = (event) => {
-      if (event.pointerType === 'touch') return
+      if (event.pointerType === 'touch') {
+        window.clearTimeout(timerRef.current)
+        setPoint((current) => ({ ...current, x: event.clientX, y: event.clientY, active: true, touch: true }))
+        return
+      }
       setPoint((current) => ({ ...current, x: event.clientX, y: event.clientY, active: true, touch: false }))
     }
     const down = (event) => {
@@ -44,14 +48,39 @@ function PointerGlow() {
     const leave = (event) => {
       if (event.pointerType !== 'touch') setPoint((current) => ({ ...current, active: false }))
     }
+    const touchEnd = (event) => {
+      if (event.pointerType !== 'touch') return
+      window.clearTimeout(timerRef.current)
+      timerRef.current = window.setTimeout(() => setPoint((current) => ({ ...current, active: false })), 500)
+    }
+    const touchMove = (event) => {
+      const touch = event.touches[0]
+      if (!touch) return
+      window.clearTimeout(timerRef.current)
+      setPoint((current) => ({ ...current, x: touch.clientX, y: touch.clientY, active: true, touch: true }))
+    }
+    const touchFinish = () => {
+      window.clearTimeout(timerRef.current)
+      timerRef.current = window.setTimeout(() => setPoint((current) => ({ ...current, active: false })), 500)
+    }
     window.addEventListener('pointermove', move)
     window.addEventListener('pointerdown', down)
+    window.addEventListener('pointerup', touchEnd)
+    window.addEventListener('pointercancel', touchEnd)
     window.addEventListener('pointerleave', leave)
+    window.addEventListener('touchmove', touchMove, { passive: true })
+    window.addEventListener('touchend', touchFinish, { passive: true })
+    window.addEventListener('touchcancel', touchFinish, { passive: true })
     return () => {
       window.clearTimeout(timerRef.current)
       window.removeEventListener('pointermove', move)
       window.removeEventListener('pointerdown', down)
+      window.removeEventListener('pointerup', touchEnd)
+      window.removeEventListener('pointercancel', touchEnd)
       window.removeEventListener('pointerleave', leave)
+      window.removeEventListener('touchmove', touchMove)
+      window.removeEventListener('touchend', touchFinish)
+      window.removeEventListener('touchcancel', touchFinish)
     }
   }, [])
   return <div key={point.pulse} className={`pointer-glow${point.active ? ' is-active' : ''}${point.touch ? ' is-touch' : ''}`} style={{ left: point.x, top: point.y }} aria-hidden="true" />
