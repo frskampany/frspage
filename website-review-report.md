@@ -1,42 +1,43 @@
 # FRS KAMPANY Website Review
 
 **Updated:** 18 November 2026  
-**Scope:** Source review and implementation follow-up for this React/Vite company website. This is not a live deployment, performance, or device-lab audit.
+**Scope:** Source review and design pass for the React/Vite company website. The local production build succeeds; rendered browser review could not be completed because the preview browser could not connect to the local server.
 
-## Current rating: 8/10
+## Current estimate: 8.8/10
 
-The site now has a more cohesive dark visual system, tighter section spacing, a branded animated intro, clearer project presentation, and better keyboard support for the mobile menu. Project routes are prepared for build-time metadata. The remaining score gap is mainly due to the contact form still depending on the visitor's email app, limited portfolio depth, and unverified business/SEO claims.
+The page now explains the offer more clearly, leads with a real project preview, and uses a more editorial layout for services and values. This is a source-based estimate, not a visual score from the live deployment. One showcased project and the email-app-only contact flow still limit trust and conversion.
 
-| Area | Rating | Summary |
+| Dimension | Estimate | Evidence / next step |
 |---|---:|---|
-| Visual design | 8.5/10 | Consistent dark palette with one gold accent, refined project card, and branded intro. |
-| Navigation and usability | 8/10 | Clear anchors, visible contact actions, keyboard-aware mobile menu, and a 404 view. |
-| Content and trust | 7/10 | Company description is clearer; only one project is shown and more proof would help. |
-| Mobile and accessibility | 8/10 | Responsive layout, reduced-motion handling, labeled fields, focus styling, and menu focus management are present. Needs device and assistive-technology review. |
-| Technical and SEO readiness | 8/10 | Route metadata generation and a branded share card are implemented. Build output and live crawler previews still need verification. |
+| Product fit | 9/10 | Hero names the company’s web, mobile, and digital product work. |
+| Hierarchy | 9/10 | Hero has one main CTA, a secondary work link, and a real case-study image. |
+| Clarity | 9/10 | The offer and the project entry point are explicit. Add more portfolio proof. |
+| Typography | 8.5/10 | Compact display scale and readable supporting copy; inspect actual wraps at narrow widths. |
+| Layout and spacing | 9/10 | Hero uses a text/visual split and services are grouped as a scan-friendly list. |
+| Color and components | 9/10 | Dark surfaces and brand gold remain consistent; no extra gradients or cards were added without a content role. |
+| Interaction | 8.5/10 | CTAs, responsive navigation, hover feedback and touch glow exist; contact submission still opens an email app. |
+| Responsive design | 8.5/10 | Layout reflows into a single-column mobile hero and service list; browser/device review remains. |
+| Accessibility | 8.5/10 | Focus styles, menu keyboard handling, labels, and reduced-motion preferences are present; screen-reader and contrast review remain. |
+| Craft | 8.5/10 | Logo intro now runs once per tab session; check image loading, route refresh, and browser console on deployment. |
 
-## Implemented from the previous review
+## Changes in this pass
 
-- Replaced the previous mixed palette with a coordinated dark navy/charcoal system and the logo's gold accent. Reduced oversized section gaps and made the hero height account for the fixed navigation.
-- Added a full-screen first-load intro: the brand mark rotates, then the site content appears. Reduced-motion preferences shorten and disable the animation.
-- Improved the project list with a real project screenshot, clearer tag chips, and tighter card spacing.
-- Added keyboard focus entry and a focus loop for the mobile menu; Escape closes it and returns focus to the menu button.
-- Added a branded social preview graphic and absolute social image URL to the site metadata.
-- Added a build-time prerender script that creates `/projects/` and project detail HTML with route-specific title, description, canonical, and social metadata.
-- Updated the app-specific NextBus privacy page to match the site's dark theme, clarify that it applies to that app only, and link to the current company domain. The company website does not link to this app policy.
-- Added staggered scroll reveals, a gentle animated hero ornament and vision glow, refined hover transitions on service cards and project imagery, subtle CTA motion, and a staggered mobile menu reveal. Reduced-motion preferences turn off these effects.
-- Added a pointer-following glow on desktop and a tap-position glow/ripple on touch devices. The effect is non-interactive, so it does not block clicks.
-- Added a clear email fallback below the contact form and a branded not-found page.
-- Updated the company overview to describe the business more directly.
+- Rewrote the hero to explain the business benefit and services, and made “Start a project” the primary action.
+- Added the actual KOBE INTERNATIONAL site screenshot as a featured case-study preview in the first viewport.
+- Replaced equal service cards with a numbered editorial list and concise descriptions.
+- Refined the company section into one short explanation plus three working principles.
+- Removed the generic vision block so the page moves from selected work straight to contact.
+- Made the logo intro a first-visit-per-tab moment and shortened it; subsequent refreshes open directly to the site.
+- Changed pointer-glow positioning to direct element updates, avoiding a React render for every pointer movement.
 
-## Remaining recommendations
+## Remaining work toward 10/10
 
-1. **Contact delivery still depends on the visitor's email app.** The form opens a prefilled email and now explains this with a direct email fallback, but the website does not receive or submit enquiries itself. A real submission flow needs a configured server endpoint or form provider, plus a verified destination and spam protection.
-2. **Add more portfolio proof.** The site lists one project while marketing four service areas. Add another relevant project or clearly identify services that are available but not yet represented in the portfolio.
-3. **Verify case-study claims.** Check the current sitemap count, Google indexing, database fallback behavior, and other reported outcomes before presenting them as current facts.
-4. **Check share cards with actual crawlers.** The new branded graphic is SVG. Some sharing platforms have limited SVG support; if previews fail, provide a PNG/JPEG card at the same absolute URL and confirm title/image previews on the target platforms.
-5. **Review the deployed site.** Confirm the build generates the nested project HTML pages, direct project links survive refresh, and keyboard navigation, screen-reader labels, contrast, and mobile layouts work at real viewport sizes.
+1. Add more real projects, screenshots, and verifiable outcomes so the portfolio supports all four advertised capabilities.
+2. Replace or supplement the `mailto:` form with a configured submission service and clear success/error states.
+3. Confirm whether `frskampany.com` or `frskampany.pages.dev` is the canonical production domain, then redirect the other host consistently.
+4. Inspect the deployed site at desktop, tablet, and narrow mobile widths; test navigation, touch feedback, contrast, reduced motion, keyboard use, and project-route refresh.
+5. Verify the share-card image with the social platforms you use; provide a PNG/JPEG fallback if their crawlers do not display SVG previews.
 
-## Review limitations
+## Verification limits
 
-No tests or production build were run in this follow-up. The repository's deployment configuration, enquiry handling destination, live search indexing, and current accuracy of project outcome claims were not independently confirmed.
+`npm run build` completed successfully and generated metadata pages for the project routes. The local browser preview timed out, so this pass does not claim rendered visual QA, live-site parity, or device verification. The form delivery destination and current Google indexing/case-study claims were not independently checked.

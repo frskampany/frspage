@@ -28,40 +28,56 @@ function Intro() {
 }
 
 function PointerGlow() {
-  const [point, setPoint] = useState({ x: -500, y: -500, active: false, touch: false, pulse: 0 })
+  const glowRef = useRef(null)
   const timerRef = useRef(null)
   useEffect(() => {
+    const moveGlow = (x, y) => {
+      const el = glowRef.current
+      if (!el) return
+      el.style.left = `${x}px`
+      el.style.top = `${y}px`
+      el.classList.add('is-active')
+    }
     const move = (event) => {
       if (event.pointerType === 'touch') {
         window.clearTimeout(timerRef.current)
-        setPoint((current) => ({ ...current, x: event.clientX, y: event.clientY, active: true, touch: true }))
+        moveGlow(event.clientX, event.clientY)
+        glowRef.current?.classList.add('is-touch')
         return
       }
-      setPoint((current) => ({ ...current, x: event.clientX, y: event.clientY, active: true, touch: false }))
+      moveGlow(event.clientX, event.clientY)
+      glowRef.current?.classList.remove('is-touch')
     }
     const down = (event) => {
       if (event.pointerType !== 'touch') return
       window.clearTimeout(timerRef.current)
-      setPoint((current) => ({ x: event.clientX, y: event.clientY, active: true, touch: true, pulse: current.pulse + 1 }))
-      timerRef.current = window.setTimeout(() => setPoint((current) => ({ ...current, active: false })), 700)
+      moveGlow(event.clientX, event.clientY)
+      const el = glowRef.current
+      if (!el) return
+      el.classList.add('is-touch', 'is-active')
+      el.classList.remove('is-pulsing')
+      void el.offsetWidth
+      el.classList.add('is-pulsing')
+      timerRef.current = window.setTimeout(() => el.classList.remove('is-active', 'is-touch', 'is-pulsing'), 700)
     }
     const leave = (event) => {
-      if (event.pointerType !== 'touch') setPoint((current) => ({ ...current, active: false }))
+      if (event.pointerType !== 'touch') glowRef.current?.classList.remove('is-active')
     }
     const touchEnd = (event) => {
       if (event.pointerType !== 'touch') return
       window.clearTimeout(timerRef.current)
-      timerRef.current = window.setTimeout(() => setPoint((current) => ({ ...current, active: false })), 500)
+      timerRef.current = window.setTimeout(() => glowRef.current?.classList.remove('is-active', 'is-touch', 'is-pulsing'), 500)
     }
     const touchMove = (event) => {
       const touch = event.touches[0]
       if (!touch) return
       window.clearTimeout(timerRef.current)
-      setPoint((current) => ({ ...current, x: touch.clientX, y: touch.clientY, active: true, touch: true }))
+      moveGlow(touch.clientX, touch.clientY)
+      glowRef.current?.classList.add('is-touch')
     }
     const touchFinish = () => {
       window.clearTimeout(timerRef.current)
-      timerRef.current = window.setTimeout(() => setPoint((current) => ({ ...current, active: false })), 500)
+      timerRef.current = window.setTimeout(() => glowRef.current?.classList.remove('is-active', 'is-touch', 'is-pulsing'), 500)
     }
     window.addEventListener('pointermove', move)
     window.addEventListener('pointerdown', down)
@@ -83,7 +99,7 @@ function PointerGlow() {
       window.removeEventListener('touchcancel', touchFinish)
     }
   }, [])
-  return <div key={point.pulse} className={`pointer-glow${point.active ? ' is-active' : ''}${point.touch ? ' is-touch' : ''}`} style={{ left: point.x, top: point.y }} aria-hidden="true" />
+  return <div ref={glowRef} className="pointer-glow" aria-hidden="true" />
 }
 
 function Navbar({ base = '' }) {
@@ -144,58 +160,53 @@ function Navbar({ base = '' }) {
 }
 
 function Hero() {
+  const featured = PROJECTS[0]
   return (
-    <section id="home" className="relative flex flex-col overflow-hidden pt-16 md:min-h-[calc(100svh-4rem)]">
-      <svg className="hero-ornament pointer-events-none absolute -right-56 top-1/2 w-[560px] max-w-none -translate-y-1/2 opacity-[0.22] md:-right-10 md:w-[640px] md:opacity-100" viewBox="0 0 600 600" fill="none" aria-hidden="true">
-        {[0, 1, 2, 3].map((i) => (
-          <rect key={i} className="draw" pathLength="1" x={40 + i * 55} y={40 + i * 55} width={520 - i * 110} height={520 - i * 110} rx={150 - i * 30}
-            stroke={i === 3 ? '#FFC400' : 'rgba(255,255,255,0.14)'} strokeWidth={i === 3 ? 2 : 1} style={{ animationDelay: `${i * 0.3}s` }} />
-        ))}
-      </svg>
-      <div className="relative mx-auto flex w-full max-w-6xl flex-1 items-center px-5 pb-12 pt-10 md:py-14">
-        <div className="hero-copy">
-          <h1 className="text-[clamp(2.5rem,11.5vw,4.5rem)] font-semibold leading-[1.05] tracking-[-0.03em] md:text-[clamp(4.5rem,10vw,8.5rem)] md:leading-[0.95] md:tracking-[-0.035em]">Technology<br />for Everyone.</h1>
-          <p className="mt-6 max-w-[22rem] text-pretty text-base leading-7 text-mute sm:max-w-md sm:text-lg sm:leading-relaxed md:mt-10">
-            We believe technology should make life simpler. We create modern digital experiences through innovation, creativity and practical solutions.
+    <section id="home" className="hero-section relative overflow-hidden pt-16">
+      <div className="hero-layout mx-auto grid min-h-[calc(100svh-4rem)] w-full max-w-6xl items-center gap-12 px-5 py-12 lg:grid-cols-[.92fr_1.08fr] lg:gap-16 lg:py-14">
+        <div className="hero-copy relative z-10">
+          <p className="eyebrow"><span className="eyebrow-rule" />Independent digital studio</p>
+          <h1 className="mt-6 max-w-2xl text-[clamp(2.75rem,8.5vw,5.4rem)] font-semibold leading-[.98] tracking-[-0.055em]">Digital experiences that make <span className="text-gold">business easier.</span></h1>
+          <p className="mt-6 max-w-xl text-base leading-7 text-mute sm:text-lg sm:leading-8">
+            Websites, mobile apps and practical digital tools—designed to help your customers find you, understand what you offer, and get in touch.
           </p>
-          <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-4 md:mt-10">
-            <a href="#about" className="cta-button rounded-md bg-gold px-7 py-3.5 font-semibold text-ink transition hover:brightness-110 md:py-4">Discover More</a>
-            <a href="#contact" className="border-b border-white/30 pb-1 transition hover:border-gold hover:text-gold">Contact Us</a>
+          <div className="mt-8 flex flex-wrap items-center gap-4">
+            <a href="#contact" className="cta-button inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-gold px-6 py-3 font-semibold text-ink transition hover:brightness-110">Start a project <ArrowUpRight size={18} /></a>
+            <a href="#projects" className="text-link inline-flex min-h-12 items-center px-2 font-medium text-white/80 transition hover:text-gold">See our work <span aria-hidden="true" className="ml-2">→</span></a>
           </div>
+          <p className="mt-9 text-xs font-medium uppercase tracking-[.18em] text-white/45">Web · Mobile · Product design</p>
         </div>
-      </div>
-      <div className="relative border-t border-white/10">
-        <div dir="ltr" className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-2 px-5 py-4 sm:flex-row sm:items-center">
-          <span className="text-xs font-medium uppercase tracking-[0.25em] text-gold">Technology &amp; Innovation</span>
-          <span className="text-sm text-white/75">Building Apps. Creating Possibilities.</span>
-        </div>
+        {featured?.screenshot && <a className="hero-feature group relative block" href={`/projects/${featured.slug}`} aria-label={`View ${featured.name} case study`}>
+          <div className="hero-feature-bar"><span className="flex items-center gap-2"><span className="status-dot" />Featured project</span><ArrowUpRight size={18} className="text-mute transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-gold" /></div>
+          <div className="hero-feature-image-wrap"><img src={featured.screenshot} alt={`Preview of the ${featured.name} product catalogue website`} fetchPriority="high" className="hero-feature-image" /></div>
+          <div className="hero-feature-caption"><span><strong>{featured.name}</strong><small>{featured.type} · {featured.details.location}</small></span><span className="feature-view">View case study <ArrowUpRight size={15} /></span></div>
+        </a>}
       </div>
     </section>
   )
 }
 
 const VALUES = [
-  [Lightbulb, 'Innovation', 'Fresh ideas turned into things that work.'],
-  [Palette, 'Creativity', 'Thoughtful design in every detail.'],
-  [ShieldCheck, 'Reliability', 'Solutions you can depend on.'],
+  [Lightbulb, 'Useful first', 'Solve the real task before adding features.'],
+  [Palette, 'Made for people', 'Clear design that feels natural to use.'],
+  [ShieldCheck, 'Built to last', 'Dependable foundations for the next step.'],
 ]
 
 function About() {
   return (
     <section id="about" className="px-5 py-16 md:py-20">
-      <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-2 lg:gap-14">
+      <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[.86fr_1.14fr] lg:gap-16">
         <Reveal>
-          <h2 className="text-4xl font-semibold tracking-tight sm:text-5xl">Who We Are</h2>
-          <div className="mt-4 h-px w-16 bg-gold" />
-          <p className="mt-6 max-w-prose leading-relaxed text-mute">FRS KAMPANY is an independent technology company building useful digital products for people and businesses.</p>
-          <p className="mt-3 max-w-prose leading-relaxed text-mute">From websites and mobile apps to thoughtful interface design, we make everyday technology easier to use.</p>
+          <p className="eyebrow"><span className="eyebrow-rule" />A little about us</p>
+          <h2 className="mt-5 text-3xl font-semibold tracking-tight sm:text-4xl">Good technology should feel simple.</h2>
         </Reveal>
         <Reveal>
-          <ul className="divide-y divide-white/10 border-y border-white/10">
+          <p className="max-w-2xl text-base leading-7 text-mute sm:text-lg sm:leading-8">FRS KAMPANY is an independent technology company building useful digital products for people and businesses. We bring design and development together to make websites, apps and everyday workflows easier to use.</p>
+          <ul className="mt-7 grid gap-x-6 gap-y-5 border-t border-white/10 pt-6 sm:grid-cols-3">
             {VALUES.map(([Icon, t, d]) => (
-              <li key={t} className="flex items-start gap-5 py-6">
-                <Icon className="mt-1 shrink-0 text-gold" size={24} strokeWidth={1.5} />
-                <div><h3 className="text-lg font-medium">{t}</h3><p className="mt-1 text-sm text-mute">{d}</p></div>
+              <li key={t} className="value-item">
+                <Icon className="mb-3 text-gold" size={20} strokeWidth={1.6} />
+                <h3 className="text-sm font-semibold">{t}</h3><p className="mt-1.5 text-sm leading-6 text-mute">{d}</p>
               </li>
             ))}
           </ul>
@@ -215,17 +226,18 @@ const SERVICES = [
 function Services() {
   return (
     <section id="services" className="bg-panel px-5 py-16 md:py-20">
-      <div className="mx-auto max-w-6xl">
+      <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[.78fr_1.22fr] lg:gap-20">
         <Reveal>
-          <h2 className="text-4xl font-semibold tracking-tight sm:text-5xl">Services</h2>
-          <div className="mt-4 h-px w-16 bg-gold" />
+          <p className="eyebrow"><span className="eyebrow-rule" />What we do</p>
+          <h2 className="mt-5 text-3xl font-semibold tracking-tight sm:text-4xl">From first idea to a useful product.</h2>
+          <p className="mt-5 max-w-md leading-7 text-mute">Choose the support you need now. We can shape a clear brief, design the experience and build the finished product.</p>
         </Reveal>
-        <div className="mt-9 grid gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 sm:grid-cols-2">
+        <div className="service-list">
           {SERVICES.map(([Icon, t, d], i) => (
-          <Reveal key={t} delay={i * 90} className="service-card bg-[#0F141D] p-6 transition-colors sm:p-8">
-              <Icon className="text-gold" size={30} strokeWidth={1.4} />
-              <h3 className="mt-6 text-xl font-medium">{t}</h3>
-              <p className="mt-3 max-w-sm text-sm leading-relaxed text-mute">{d}</p>
+            <Reveal key={t} delay={i * 80} className="service-row">
+              <span className="service-index">0{i + 1}</span>
+              <div className="min-w-0"><h3 className="text-lg font-medium sm:text-xl">{t}</h3><p className="mt-2 max-w-lg text-sm leading-6 text-mute">{d}</p></div>
+              <Icon className="service-icon hidden shrink-0 text-gold sm:block" size={23} strokeWidth={1.5} />
             </Reveal>
           ))}
         </div>
@@ -234,7 +246,7 @@ function Services() {
   )
 }
 
-function ProjectList({ items }) {
+function ProjectList({ items, showImages = true }) {
   return (
     <ul className="mt-12 border-t border-white/10 md:mt-14">
       {items.map((p, i) => (
@@ -246,8 +258,8 @@ function ProjectList({ items }) {
               <p className="mt-4 leading-relaxed text-mute">{p.description}</p>
               {p.tags?.length > 0 && <ul className="mt-4 flex flex-wrap gap-2">{p.tags.map((tag) => <li key={tag} className="rounded-full border border-white/10 bg-white/[.03] px-3 py-1 text-xs text-mute">{tag}</li>)}</ul>}
             </div>
-            {p.screenshot && <img src={p.screenshot} alt={`Screenshot of the ${p.name} website homepage`} loading="lazy" className="project-image aspect-[16/10] w-full rounded-xl border border-white/10 bg-panel object-cover object-top" />}
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-4 md:col-span-2">
+            {showImages && p.screenshot && <img src={p.screenshot} alt={`Screenshot of the ${p.name} website homepage`} loading="lazy" className="project-image aspect-[16/10] w-full rounded-xl border border-white/10 bg-panel object-cover object-top" />}
+            <div className={`flex flex-wrap items-center gap-x-6 gap-y-4 ${showImages && p.screenshot ? 'md:col-span-2' : 'md:justify-self-end'}`}>
               {p.details && <a href={`/projects/${p.slug}`} className="rounded-md bg-gold px-5 py-2.5 text-sm font-semibold text-ink transition hover:brightness-110">View details</a>}
               {p.link && (
                 <a href={p.link} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 border-b border-white/30 pb-1 transition hover:border-gold hover:text-gold">
@@ -276,10 +288,10 @@ function Projects() {
     <section id="projects" className="px-5 py-16 md:py-20">
       <div className="mx-auto max-w-6xl">
         <Reveal>
-          <h2 className="text-4xl font-semibold tracking-tight sm:text-5xl">Projects</h2>
-          <div className="mt-4 h-px w-16 bg-gold" />
+          <p className="eyebrow"><span className="eyebrow-rule" />Selected work</p>
+          <h2 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">Built around real business needs.</h2>
         </Reveal>
-        {PROJECTS.length ? <ProjectList items={PROJECTS.slice(0, 3)} /> : <ComingSoon />}
+        {PROJECTS.length ? <ProjectList items={PROJECTS.slice(0, 3)} showImages={false} /> : <ComingSoon />}
         {PROJECTS.length > 3 && (
           <div className="mt-10">
             <a href="/projects" className="inline-block rounded-md border border-white/20 px-7 py-3.5 font-medium transition hover:border-gold hover:text-gold">Load more</a>
@@ -395,20 +407,6 @@ function ProjectsPage() {
   )
 }
 
-function Vision() {
-  return (
-    <section id="vision" className="relative overflow-hidden px-5 py-20 md:py-24">
-      <div className="absolute left-1/2 top-0 h-px w-2/3 -translate-x-1/2 bg-gradient-to-r from-transparent via-gold to-transparent" aria-hidden="true" />
-      <div className="vision-glow absolute -left-32 bottom-0 h-80 w-80 rounded-full bg-gold/10 blur-[100px]" aria-hidden="true" />
-      <Reveal className="relative mx-auto max-w-3xl text-center">
-        <p className="text-xs font-medium uppercase tracking-[0.3em] text-gold">Our Vision</p>
-        <h2 className="mt-6 text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">Building a Smarter Digital Future.</h2>
-        <p className="mx-auto mt-6 max-w-xl leading-relaxed text-mute">Our vision is to transform everyday ideas into meaningful digital experiences through technology and innovation.</p>
-      </Reveal>
-    </section>
-  )
-}
-
 function Contact() {
   const [f, setF] = useState({ name: '', email: '', subject: '', message: '' })
   const [status, setStatus] = useState('')
@@ -469,12 +467,18 @@ function Footer({ base = '' }) {
 }
 
 export default function App() {
-  const [introDone, setIntroDone] = useState(false)
+  const [introDone, setIntroDone] = useState(() => {
+    try { return sessionStorage.getItem('frs-intro-seen') === '1' } catch { return false }
+  })
   useEffect(() => {
+    if (introDone) return undefined
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const timer = window.setTimeout(() => setIntroDone(true), reduced ? 150 : 1450)
+    const timer = window.setTimeout(() => {
+      try { sessionStorage.setItem('frs-intro-seen', '1') } catch { /* storage may be disabled */ }
+      setIntroDone(true)
+    }, reduced ? 120 : 1200)
     return () => window.clearTimeout(timer)
-  }, [])
+  }, [introDone])
   const path = window.location.pathname.replace(/\/+$/, '')
   let page
   if (path === '/projects') page = <ProjectsPage />
@@ -482,7 +486,7 @@ export default function App() {
   else if (path === '' || path === '/') page = (
     <>
       <Navbar />
-      <main><Hero /><About /><Services /><Projects /><Vision /><Contact /></main>
+      <main><Hero /><About /><Services /><Projects /><Contact /></main>
       <Footer />
     </>
   )
