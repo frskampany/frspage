@@ -5,7 +5,7 @@ import { PROJECTS } from './projects.js'
 const EMAIL = 'frs.kampany@gmail.com'
 const LINKS = [['Home', '#home'], ['About', '#about'], ['Services', '#services'], ['Projects', '#projects'], ['Contact', '#contact']]
 
-function Reveal({ children, className = '' }) {
+function Reveal({ children, className = '', delay = 0 }) {
   const ref = useRef(null)
   useEffect(() => {
     const el = ref.current
@@ -14,7 +14,7 @@ function Reveal({ children, className = '' }) {
     io.observe(el)
     return () => io.disconnect()
   }, [])
-  return <div ref={ref} className={`reveal ${className}`}>{children}</div>
+  return <div ref={ref} style={{ '--reveal-delay': `${delay}ms` }} className={`reveal ${className}`}>{children}</div>
 }
 
 function Intro() {
@@ -59,7 +59,7 @@ function Navbar({ base = '' }) {
           ))}
         </ul>
         <div className="flex items-center gap-3">
-          <a href={`${base}#contact`} className="hidden rounded-full bg-gold px-5 py-2 text-sm font-semibold text-ink transition hover:brightness-110 md:inline-block">Get in Touch</a>
+          <a href={`${base}#contact`} className="cta-button hidden rounded-full bg-gold px-5 py-2 text-sm font-semibold text-ink transition hover:brightness-110 md:inline-block">Get in Touch</a>
           <button ref={triggerRef} className="-mr-2 p-2.5 md:hidden" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="mobile-menu" aria-label={open ? 'Close menu' : 'Open menu'}>
             {open ? <X size={24} /> : <Menu size={24} />}
           </button>
@@ -87,20 +87,20 @@ function Navbar({ base = '' }) {
 function Hero() {
   return (
     <section id="home" className="relative flex flex-col overflow-hidden pt-16 md:min-h-[calc(100svh-4rem)]">
-      <svg className="pointer-events-none absolute -right-56 top-1/2 w-[560px] max-w-none -translate-y-1/2 opacity-[0.22] md:-right-10 md:w-[640px] md:opacity-100" viewBox="0 0 600 600" fill="none" aria-hidden="true">
+      <svg className="hero-ornament pointer-events-none absolute -right-56 top-1/2 w-[560px] max-w-none -translate-y-1/2 opacity-[0.22] md:-right-10 md:w-[640px] md:opacity-100" viewBox="0 0 600 600" fill="none" aria-hidden="true">
         {[0, 1, 2, 3].map((i) => (
           <rect key={i} className="draw" pathLength="1" x={40 + i * 55} y={40 + i * 55} width={520 - i * 110} height={520 - i * 110} rx={150 - i * 30}
             stroke={i === 3 ? '#FFC400' : 'rgba(255,255,255,0.14)'} strokeWidth={i === 3 ? 2 : 1} style={{ animationDelay: `${i * 0.3}s` }} />
         ))}
       </svg>
       <div className="relative mx-auto flex w-full max-w-6xl flex-1 items-center px-5 pb-12 pt-10 md:py-14">
-        <div>
+        <div className="hero-copy">
           <h1 className="text-[clamp(2.5rem,11.5vw,4.5rem)] font-semibold leading-[1.05] tracking-[-0.03em] md:text-[clamp(4.5rem,10vw,8.5rem)] md:leading-[0.95] md:tracking-[-0.035em]">Technology<br />for Everyone.</h1>
           <p className="mt-6 max-w-[22rem] text-pretty text-base leading-7 text-mute sm:max-w-md sm:text-lg sm:leading-relaxed md:mt-10">
             We believe technology should make life simpler. We create modern digital experiences through innovation, creativity and practical solutions.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-4 md:mt-10">
-            <a href="#about" className="rounded-md bg-gold px-7 py-3.5 font-semibold text-ink transition hover:brightness-110 md:py-4">Discover More</a>
+            <a href="#about" className="cta-button rounded-md bg-gold px-7 py-3.5 font-semibold text-ink transition hover:brightness-110 md:py-4">Discover More</a>
             <a href="#contact" className="border-b border-white/30 pb-1 transition hover:border-gold hover:text-gold">Contact Us</a>
           </div>
         </div>
@@ -162,8 +162,8 @@ function Services() {
           <div className="mt-4 h-px w-16 bg-gold" />
         </Reveal>
         <div className="mt-9 grid gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 sm:grid-cols-2">
-          {SERVICES.map(([Icon, t, d]) => (
-          <Reveal key={t} className="bg-[#0F141D] p-6 transition-colors hover:bg-[#141A24] sm:p-8">
+          {SERVICES.map(([Icon, t, d], i) => (
+          <Reveal key={t} delay={i * 90} className="service-card bg-[#0F141D] p-6 transition-colors sm:p-8">
               <Icon className="text-gold" size={30} strokeWidth={1.4} />
               <h3 className="mt-6 text-xl font-medium">{t}</h3>
               <p className="mt-3 max-w-sm text-sm leading-relaxed text-mute">{d}</p>
@@ -178,16 +178,16 @@ function Services() {
 function ProjectList({ items }) {
   return (
     <ul className="mt-12 border-t border-white/10 md:mt-14">
-      {items.map((p) => (
+      {items.map((p, i) => (
         <li key={p.name} className="border-b border-white/10">
-          <Reveal className="grid gap-5 py-7 md:grid-cols-[minmax(0,1fr)_20rem] md:items-center md:gap-10 md:py-8">
+          <Reveal delay={i * 100} className="project-card grid gap-5 py-7 md:grid-cols-[minmax(0,1fr)_20rem] md:items-center md:gap-10 md:py-8">
             <div className="max-w-2xl">
               <p className="text-xs uppercase tracking-[0.2em] text-gold">{p.type}</p>
               <h3 className="mt-3 text-2xl font-medium tracking-tight sm:text-3xl">{p.name}</h3>
               <p className="mt-4 leading-relaxed text-mute">{p.description}</p>
               {p.tags?.length > 0 && <ul className="mt-4 flex flex-wrap gap-2">{p.tags.map((tag) => <li key={tag} className="rounded-full border border-white/10 bg-white/[.03] px-3 py-1 text-xs text-mute">{tag}</li>)}</ul>}
             </div>
-            {p.screenshot && <img src={p.screenshot} alt={`Screenshot of the ${p.name} website homepage`} loading="lazy" className="aspect-[16/10] w-full rounded-xl border border-white/10 bg-panel object-cover object-top" />}
+            {p.screenshot && <img src={p.screenshot} alt={`Screenshot of the ${p.name} website homepage`} loading="lazy" className="project-image aspect-[16/10] w-full rounded-xl border border-white/10 bg-panel object-cover object-top" />}
             <div className="flex flex-wrap items-center gap-x-6 gap-y-4 md:col-span-2">
               {p.details && <a href={`/projects/${p.slug}`} className="rounded-md bg-gold px-5 py-2.5 text-sm font-semibold text-ink transition hover:brightness-110">View details</a>}
               {p.link && (
@@ -340,7 +340,7 @@ function Vision() {
   return (
     <section id="vision" className="relative overflow-hidden px-5 py-20 md:py-24">
       <div className="absolute left-1/2 top-0 h-px w-2/3 -translate-x-1/2 bg-gradient-to-r from-transparent via-gold to-transparent" aria-hidden="true" />
-      <div className="absolute -left-32 bottom-0 h-80 w-80 rounded-full bg-gold/10 blur-[100px]" aria-hidden="true" />
+      <div className="vision-glow absolute -left-32 bottom-0 h-80 w-80 rounded-full bg-gold/10 blur-[100px]" aria-hidden="true" />
       <Reveal className="relative mx-auto max-w-3xl text-center">
         <p className="text-xs font-medium uppercase tracking-[0.3em] text-gold">Our Vision</p>
         <h2 className="mt-6 text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">Building a Smarter Digital Future.</h2>
@@ -379,7 +379,7 @@ function Contact() {
             </div>
             <div><label htmlFor="subject" className="mb-2 block text-sm text-mute">Subject</label><input id="subject" required value={f.subject} onChange={set('subject')} className={field} /></div>
             <div><label htmlFor="message" className="mb-2 block text-sm text-mute">Message</label><textarea id="message" required rows={5} value={f.message} onChange={set('message')} className={field} /></div>
-            <button type="submit" className="w-full rounded-full bg-gold px-7 py-3.5 font-semibold text-ink transition hover:brightness-110 sm:w-auto">Send Message</button>
+            <button type="submit" className="cta-button w-full rounded-full bg-gold px-7 py-3.5 font-semibold text-ink transition hover:brightness-110 sm:w-auto">Send Message</button>
             {status && <p role="status" className="text-sm text-mute">{status}</p>}
             <p className="text-xs leading-relaxed text-mute">This form opens your email app. If it does not open, write to <a className="text-gold underline underline-offset-4" href={`mailto:${EMAIL}`}>{EMAIL}</a>.</p>
           </form>
@@ -402,7 +402,6 @@ function Footer({ base = '' }) {
         </ul>
         <div className="text-sm text-mute">
           <a href={`mailto:${EMAIL}`} className="break-all transition hover:text-gold">{EMAIL}</a>
-          <a href="/privacy-policy.html" className="mt-3 block transition hover:text-gold">NextBus app privacy policy</a>
         </div>
       </div>
       <p className="mx-auto mt-10 max-w-6xl border-t border-white/10 pt-6 md:mt-12 text-xs text-mute">© {new Date().getFullYear()} FRS KAMPANY. All rights reserved.</p>
