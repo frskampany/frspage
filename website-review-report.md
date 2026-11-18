@@ -25,6 +25,7 @@ The site now has a more cohesive dark visual system, tighter section spacing, a 
 - Added a build-time prerender script that creates `/projects/` and project detail HTML with route-specific title, description, canonical, and social metadata.
 - Updated the app-specific NextBus privacy page to match the site's dark theme, clarify that it applies to that app only, and link to the current company domain. The company website does not link to this app policy.
 - Added staggered scroll reveals, a gentle animated hero ornament and vision glow, refined hover transitions on service cards and project imagery, subtle CTA motion, and a staggered mobile menu reveal. Reduced-motion preferences turn off these effects.
+- Added a pointer-following glow on desktop and a tap-position glow/ripple on touch devices. The effect is non-interactive, so it does not block clicks.
 - Added a clear email fallback below the contact form and a branded not-found page.
 - Updated the company overview to describe the business more directly.
 

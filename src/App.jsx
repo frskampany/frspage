@@ -27,6 +27,36 @@ function Intro() {
   )
 }
 
+function PointerGlow() {
+  const [point, setPoint] = useState({ x: -500, y: -500, active: false, touch: false, pulse: 0 })
+  const timerRef = useRef(null)
+  useEffect(() => {
+    const move = (event) => {
+      if (event.pointerType === 'touch') return
+      setPoint((current) => ({ ...current, x: event.clientX, y: event.clientY, active: true, touch: false }))
+    }
+    const down = (event) => {
+      if (event.pointerType !== 'touch') return
+      window.clearTimeout(timerRef.current)
+      setPoint((current) => ({ x: event.clientX, y: event.clientY, active: true, touch: true, pulse: current.pulse + 1 }))
+      timerRef.current = window.setTimeout(() => setPoint((current) => ({ ...current, active: false })), 700)
+    }
+    const leave = (event) => {
+      if (event.pointerType !== 'touch') setPoint((current) => ({ ...current, active: false }))
+    }
+    window.addEventListener('pointermove', move)
+    window.addEventListener('pointerdown', down)
+    window.addEventListener('pointerleave', leave)
+    return () => {
+      window.clearTimeout(timerRef.current)
+      window.removeEventListener('pointermove', move)
+      window.removeEventListener('pointerdown', down)
+      window.removeEventListener('pointerleave', leave)
+    }
+  }, [])
+  return <div key={point.pulse} className={`pointer-glow${point.active ? ' is-active' : ''}${point.touch ? ' is-touch' : ''}`} style={{ left: point.x, top: point.y }} aria-hidden="true" />
+}
+
 function Navbar({ base = '' }) {
   const [open, setOpen] = useState(false)
   const triggerRef = useRef(null)
@@ -428,5 +458,5 @@ export default function App() {
     </>
   )
   else page = <main className="mx-auto min-h-screen max-w-3xl px-5 py-40"><h1 className="text-4xl font-semibold">Page not found</h1><p className="mt-4 text-mute">The page you’re looking for isn’t here.</p><a className="mt-8 inline-block rounded-full bg-gold px-6 py-3 font-semibold text-ink" href="/">Back to home</a></main>
-  return introDone ? page : <Intro />
+  return introDone ? <>{page}<PointerGlow /></> : <Intro />
 }
